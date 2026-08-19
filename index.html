@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Penalty Shootout</title>
+
+<style>
+
+/* =========================================================
+   BASIC
+========================================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    color: white;
+    text-align: center;
+
+    background:
+        linear-gradient(
+            #06150a,
+            #0b5428 45%,
+            #041208
+        );
+
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+header {
+    padding: 18px 10px 5px;
+}
+
+header h1 {
+    margin: 0;
+
+    font-size:
+        clamp(32px, 8vw, 58px);
+
+    letter-spacing: 2px;
+}
+
+header p {
+    margin: 7px;
+
+    color: #c9dfcf;
+}
+
+
+/* =========================================================
+   VOLUME
+========================================================= */
+
+.volume {
+    width: min(500px, 90%);
+
+    margin: 10px auto;
+
+    padding: 8px 14px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    background:
+        rgba(0,0,0,.25);
+
+    border-radius: 12px;
+}
+
+#volume {
+    flex: 1;
+}
+
+#volumeNumber {
+    width: 45px;
+
+    color: #ffd83d;
+
+    font-weight: bold;
+}
+
+
+/* =========================================================
+   SCOREBOARD
+========================================================= */
+
+.scoreboard {
+    width: min(600px, 92%);
+
+    margin: 10px auto;
+
+    padding: 10px;
+
+    display: flex;
+
+    justify-content: space-around;
+
+    background:
+        rgba(0,0,0,.25);
+
+    border-radius: 14px;
+}
+
+.score {
+    font-size: 34px;
+
+    font-weight: bold;
+
+    color: #ffd83d;
+}
+
+.label {
+    font-size: 11px;
+
+    color: #bfd5c5;
+
+    letter-spacing: 1px;
+}
+
+.round {
+    margin: 10px;
+
+    font-size: 18px;
+}
+
+.round span {
+    color: #ffd83d;
+
+    font-weight: bold;
+}
+
+
+/* =========================================================
+   PITCH
+========================================================= */
+
+.pitch {
+
+    position: relative;
+
+    width: min(900px, 95%);
+
+    height: 540px;
+
+    margin: auto;
+
+    overflow: hidden;
+
+    border:
+        3px solid
+        rgba(255,255,255,.8);
+
+    border-radius: 12px;
+
+    background:
+
+        repeating-linear-gradient(
+            90deg,
+
+            #16823d 0,
+            #16823d 75px,
+
+            #137537 75px,
+            #137537 150px
+        );
+
+    box-shadow:
+        0 20px 60px
+        rgba(0,0,0,.5);
+
+}
+
+
+/* =========================================================
+   GOAL
+========================================================= */
+
+.goal {
+
+    position: absolute;
+
+    top: 30px;
+
+    left: 17%;
+
+    width: 66%;
+
+    height: 190px;
+
+    border:
+        9px solid white;
+
+    background:
+
+        repeating-linear-gradient(
+            90deg,
+            transparent 0,
+            transparent 25px,
+            rgba(255,255,255,.15) 26px
+        ),
+
+        repeating-linear-gradient(
+            0deg,
+            transparent 0,
+            transparent 25px,
+            rgba(255,255,255,.15) 26px
+        );
+
+    z-index: 1;
+}
+
+
+/* =========================================================
+   GOAL NET
+========================================================= */
+
+.net {
+
+    position: absolute;
+
+    top: 39px;
+
+    left: calc(17% + 9px);
+
+    width: calc(66% - 18px);
+
+    height: 172px;
+
+    pointer-events: none;
+
+    background:
+
+        radial-gradient(
+            rgba(255,255,255,.25) 1px,
+            transparent 1px
+        );
+
+    background-size:
+        12px 12px;
+
+    z-index: 2;
+}
+
+
+/* =========================================================
+   PENALTY AREA
+========================================================= */
+
+/*
+   White football markings.
+*/
+
+.penalty-box {
+
+    position: absolute;
+
+    top: 220px;
+
+    left: 27%;
+
+    width: 46%;
+
+    height: 160px;
+
+    border:
+        3px solid
+        rgba(255,255,255,.9);
+
+    border-top: none;
+
+    z-index: 2;
+}
+
+
+/* =========================================================
+   PENALTY ARC
+========================================================= */
+
+.penalty-arc {
+
+    position: absolute;
+
+    top: 338px;
+
+    left: 39%;
+
+    width: 22%;
+
+    height: 70px;
+
+    border:
+        3px solid
+        rgba(255,255,255,.9);
+
+    border-bottom:
+        0;
+
+    border-left-color:
+        transparent;
+
+    border-right-color:
+        transparent;
+
+    border-radius:
+        50% 50% 0 0;
+
+    z-index: 2;
+}
+
+
+/* =========================================================
+   PENALTY SPOT
+========================================================= */
+
+.penalty-spot {
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 115px;
+
+    width: 16px;
+
+    height: 16px;
+
+    transform:
+        translateX(-50%);
+
+    border-radius: 50%;
+
+    background: white;
+
+    box-shadow:
+        0 0 8px
+        rgba(255,255,255,.7);
+
+    z-index: 4;
+}
+
+
+/* =========================================================
+   GOALKEEPER
+========================================================= */
+
+.keeper {
+
+    position: absolute;
+
+    top: 135px;
+
+    left: 50%;
+
+    width: 100px;
+
+    height: 125px;
+
+    transform:
+        translateX(-50%);
+
+    z-index: 8;
+
+    transition:
+        left .52s
+        cubic-bezier(.2,.8,.2,1),
+
+        top .52s
+        cubic-bezier(.2,.8,.2,1);
+}
+
+
+/* =========================================================
+   KEEPER HEAD
+========================================================= */
+
+.keeper-head {
+
+    position: absolute;
+
+    top: 0;
+
+    left: 50%;
+
+    width: 40px;
+
+    height: 40px;
+
+    transform:
+        translateX(-50%);
+
+    border-radius: 50%;
+
+    background:
+        #d99b6c;
+
+    border:
+        2px solid
+        #9d6040;
+}
+
+
+/* =========================================================
+   KEEPER BODY
+========================================================= */
+
+.keeper-body {
+
+    position: absolute;
+
+    top: 39px;
+
+    left: 50%;
+
+    width: 55px;
+
+    height: 65px;
+
+    transform:
+        translateX(-50%);
+
+    border-radius:
+        10px 10px 6px 6px;
+
+    background:
+        #e21f2f;
+
+    border:
+        3px solid
+        #a90e1b;
+}
+
+
+/* =========================================================
+   KEEPER LEGS
+========================================================= */
+
+.leg {
+
+    position: absolute;
+
+    top: 100px;
+
+    width: 17px;
+
+    height: 32px;
+
+    background:
+        #222;
+
+    border-radius:
+        5px;
+}
+
+.left-leg {
+    left: 34px;
+}
+
+.right-leg {
+    right: 34px;
+}
+
+
+/* =========================================================
+   KEEPER ARMS
+========================================================= */
+
+.arm {
+
+    position: absolute;
+
+    top: 44px;
+
+    width: 18px;
+
+    height: 62px;
+
+    background:
+        #e21f2f;
+
+    border-radius:
+        10px;
+
+    transition:
+        transform .52s
+        cubic-bezier(.2,.8,.2,1);
+}
+
+.left-arm {
+    left: 4px;
+
+    transform:
+        rotate(20deg);
+}
+
+.right-arm {
+    right: 4px;
+
+    transform:
+        rotate(-20deg);
+}
+
+
+/* =========================================================
+   GLOVES
+========================================================= */
+
+.glove {
+
+    position: absolute;
+
+    width: 37px;
+
+    height: 37px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    font-size: 31px;
+
+    line-height: 1;
+
+    z-index: 12;
+
+    transition:
+        transform .52s
+        cubic-bezier(.2,.8,.2,1);
+
+    filter:
+        drop-shadow(
+            0 3px 3px
+            rgba(0,0,0,.45)
+        );
+}
+
+
+/*
+   The gloves are deliberately
+   close together.
+*/
+
+.left-glove {
+
+    left: -1px;
+
+    top: 43px;
+
+    transform:
+        rotate(-15deg);
+}
+
+.right-glove {
+
+    right: -1px;
+
+    top: 43px;
+
+    transform:
+        rotate(15deg);
+}
+
+
+/* =========================================================
+   BALL
+========================================================= */
+
+.ball {
+
+    position: absolute;
+
+    left: 50%;
+
+    bottom: 108px;
+
+    width: 38px;
+
+    height: 38px;
+
+    transform:
+        translateX(-50%);
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle at 35% 30%,
+            white,
+            #d1d1d1
+        );
+
+    border:
+        2px solid #111;
+
+    z-index: 15;
+
+    transition:
+
+        left .72s
+        cubic-bezier(.2,.8,.2,1),
+
+        top .72s
+        cubic-bezier(.2,.8,.2,1),
+
+        bottom .72s
+        cubic-bezier(.2,.8,.2,1),
+
+        transform .72s
+        cubic-bezier(.2,.8,.2,1);
+}
+
+.ball::after {
+
+    content:
+        "⬟";
+
+    position: absolute;
+
+    inset: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color:
+        #111;
+
+    font-size:
+        15px;
+}
+
+
+/* =========================================================
+   CONTROLS
+========================================================= */
+
+.controls {
+
+    width: min(680px, 95%);
+
+    margin: 20px auto;
+
+    display: flex;
+
+    gap: 10px;
+}
+
+.shoot {
+
+    flex: 1;
+
+    padding: 16px 7px;
+
+    border: none;
+
+    border-radius: 10px;
+
+    background:
+        #ffd83d;
+
+    color:
+        #18200f;
+
+    font-weight: 900;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+    transition: .2s;
+}
+
+.shoot:hover {
+
+    background:
+        #ffe98a;
+
+    transform:
+        translateY(-3px);
+}
+
+.shoot:active {
+
+    transform:
+        scale(.96);
+}
+
+.shoot:disabled {
+
+    opacity: .4;
+
+    cursor:
+        not-allowed;
+}
+
+
+/* =========================================================
+   MESSAGE
+========================================================= */
+
+.message {
+
+    min-height: 45px;
+
+    padding: 8px;
+
+    font-size: 22px;
+
+    font-weight: bold;
+}
+
+.good {
+    color:
+        #5cff91;
+}
+
+.bad {
+    color:
+        #ff6060;
+}
+
+
+/* =========================================================
+   SHAKE
+========================================================= */
+
+body.shake {
+
+    animation:
+        shake .09s infinite;
+}
+
+@keyframes shake {
+
+    0% {
+        transform:
+            translate(0,0);
+    }
+
+    25% {
+        transform:
+            translate(-4px,2px);
+    }
+
+    50% {
+        transform:
+            translate(4px,-2px);
+    }
+
+    75% {
+        transform:
+            translate(-3px,-2px);
+    }
+
+    100% {
+        transform:
+            translate(0,0);
+    }
+}
+
+
+/* =========================================================
+   RESULT SCREEN
+========================================================= */
+
+.result {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 100;
+
+    display: none;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(0,0,0,.94);
+}
+
+.result-box {
+
+    width:
+        min(760px,95%);
+
+    padding:
+        45px 25px;
+
+    border:
+        3px solid
+        #ffd83d;
+
+    border-radius:
+        20px;
+
+    background:
+        linear-gradient(
+            145deg,
+            #103b21,
+            #04130a
+        );
+
+    box-shadow:
+        0 20px 80px
+        rgba(0,0,0,.8);
+}
+
+.result-box h2 {
+
+    margin:
+        0 0 20px;
+
+    font-size:
+        clamp(
+            45px,
+            10vw,
+            105px
+        );
+
+    line-height:
+        .9;
+}
+
+.result-box p {
+
+    white-space:
+        pre-line;
+
+    font-size:
+        21px;
+
+    line-height:
+        1.6;
+}
+
+.result button {
+
+    padding:
+        15px 28px;
+
+    border: none;
+
+    border-radius:
+        10px;
+
+    background:
+        #ffd83d;
+
+    color:
+        #17200f;
+
+    font-size:
+        16px;
+
+    font-weight:
+        bold;
+
+    cursor:
+        pointer;
+}
+
+/* =========================================================
+   PHOTOGRAPHER FLASHES - FINAL PENALTY
+========================================================= */
+
+.camera-flashes {
+    position: absolute;
+
+    inset: 0;
+
+    pointer-events: none;
+
+    z-index: 50;
+
+    opacity: 0;
+}
+
+/* Individual camera flashes */
+
+.camera-flashes::before,
+.camera-flashes::after {
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at 8% 25%,
+            white 0,
+            rgba(255,255,255,.8) 3px,
+            transparent 12px
+        ),
+
+        radial-gradient(
+            circle at 92% 32%,
+            white 0,
+            rgba(255,255,255,.8) 3px,
+            transparent 12px
+        ),
+
+        radial-gradient(
+            circle at 12% 65%,
+            white 0,
+            rgba(255,255,255,.8) 3px,
+            transparent 12px
+        ),
+
+        radial-gradient(
+            circle at 88% 70%,
+            white 0,
+            rgba(255,255,255,.8) 3px,
+            transparent 12px
+        );
+}
+
+
+/* Activate the photographers */
+
+.camera-flashes.active {
+    animation:
+        cameraFlash .18s infinite;
+}
+
+
+@keyframes cameraFlash {
+
+    0% {
+        opacity: 0;
+    }
+
+    20% {
+        opacity: .9;
+    }
+
+    30% {
+        opacity: 0;
+    }
+
+    55% {
+        opacity: .75;
+    }
+
+    65% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+
+/* =========================================================
+   LOSS
+========================================================= */
+
+.result.loss {
+
+    background:
+        rgba(70,0,0,.96);
+}
+
+.result.loss .result-box {
+
+    border-color:
+        #ff2020;
+
+    box-shadow:
+        0 0 40px red,
+        0 0 100px
+        rgba(255,0,0,.5);
+}
+
+.result.loss h2 {
+
+    color:
+        #ff2020;
+
+    text-shadow:
+        0 0 15px red,
+        0 0 50px red;
+
+    animation:
+        lossShake .12s infinite;
+}
+
+@keyframes lossShake {
+
+    0% {
+        transform:
+            translateX(-5px);
+    }
+
+    50% {
+        transform:
+            translateX(5px);
+    }
+
+    100% {
+        transform:
+            translateX(-5px);
+    }
+}
+
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media(max-width:600px) {
+
+    .pitch {
+        height:
+            500px;
+    }
+
+    .goal {
+        height:
+            170px;
+    }
+
+    .net {
+        height:
+            152px;
+    }
+
+    .keeper {
+        transform:
+            translateX(-50%)
+            scale(.82);
+    }
+
+    .shoot {
+        font-size:
+            12px;
+
+        padding:
+            15px 4px;
+    }
+}
+
+</style>
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>⚽ PENALTY SHOOTOUT</h1>
+
+    <p>
+        Five penalties. Make them count.
+    </p>
+
+</header>
+
+
+<!-- VOLUME -->
+
+
+
+
+<!-- SCORE -->
+
+<div class="scoreboard">
+
+    <div>
+
+        <div
+            class="score"
+            id="goals">
+
+            0
+
+        </div>
+
+        <div class="label">
+            GOALS
+        </div>
+
+    </div>
+
+
+    <div>
+
+        <div
+            class="score"
+            id="saves">
+
+            0
+
+        </div>
+
+        <div class="label">
+            SAVES
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="round">
+
+    PENALTY
+
+    <span id="round">
+        1
+    </span>
+
+    / 5
+
+</div>
+
+
+<!-- =====================================================
+     PITCH
+===================================================== -->
+
+<div class="pitch">
+     <div class="camera-flashes" id="cameraFlashes"></div>
+    <!-- GOAL -->
+
+    <div class="goal"></div>
+
+    <div class="net"></div>
+
+
+    <!-- PENALTY BOX -->
+
+    <div class="penalty-box"></div>
+
+
+    <!-- PENALTY ARC -->
+
+
+
+
+    <!-- PENALTY SPOT -->
+
+    <div class="penalty-spot"></div>
+
+
+    <!-- =================================================
+         KEEPER
+    ================================================= -->
+
+    <div
+        class="keeper"
+        id="keeper">
+
+
+        <div
+            class="keeper-head">
+        </div>
+
+
+        <div
+            class="keeper-body">
+        </div>
+
+
+        <div
+            class="leg left-leg">
+        </div>
+
+
+        <div
+            class="leg right-leg">
+        </div>
+
+
+        <div
+            class="arm left-arm">
+        </div>
+
+
+        <div
+            class="arm right-arm">
+        </div>
+
+
+        <!-- ACTUAL COLLISION TARGETS -->
+
+        <div
+            class="glove left-glove"
+            id="leftGlove">
+
+            
+
+        </div>
+
+
+        <div
+            class="glove right-glove"
+            id="rightGlove">
+
+            
+
+        </div>
+
+    </div>
+
+
+    <!-- BALL -->
+
+    <div
+        class="ball"
+        id="ball">
+    </div>
+
+</div>
+
+
+<!-- MESSAGE -->
+
+<div
+    class="message"
+    id="message">
+
+    Choose where to shoot!
+
+</div>
+
+
+<!-- SHOOTING -->
+
+<div class="controls">
+
+    <button
+        class="shoot"
+        onclick="shoot('left')">
+
+        ⬅ LEFT
+
+    </button>
+
+
+    <button
+        class="shoot"
+        onclick="shoot('center')">
+
+        ⬆ CENTER
+
+    </button>
+
+
+    <button
+        class="shoot"
+        onclick="shoot('right')">
+
+        RIGHT ➡
+
+    </button>
+
+</div>
+
+
+<!-- =====================================================
+     RESULT
+===================================================== -->
+
+<div
+    class="result"
+    id="result">
+
+    <div class="result-box">
+
+        <h2
+            id="resultTitle">
+        </h2>
+
+        <p
+            id="resultText">
+        </p>
+
+        <button
+            onclick="restartGame()">
+
+            PLAY AGAIN
+
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   GAME VARIABLES
+========================================================= */
+
+let goals = 0;
+
+let saves = 0;
+
+let round = 1;
+
+let shooting = false;
+
+let volume = .4;
+
+
+/* =========================================================
+   ELEMENTS
+========================================================= */
+const cameraFlashes =
+    document.getElementById("cameraFlashes" );
+
+const pitch =
+    document.querySelector(".pitch");
+
+const ball =
+    document.getElementById("ball");
+
+const keeper =
+    document.getElementById("keeper");
+
+const leftGlove =
+    document.getElementById("leftGlove");
+
+const rightGlove =
+    document.getElementById("rightGlove");
+
+const message =
+    document.getElementById("message");
+
+const result =
+    document.getElementById("result");
+
+const resultTitle =
+    document.getElementById("resultTitle");
+
+const resultText =
+    document.getElementById("resultText");
+
+const buttons =
+    document.querySelectorAll(".shoot");
+
+
+/* =========================================================
+   SOUND
+========================================================= */
+
+let audioContext = null;
+
+
+function playNetSound() {
+
+    if (volume <= 0) {
+        return;
+    }
+
+
+    if (!audioContext) {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+    }
+
+
+    const duration = .5;
+
+    const buffer =
+        audioContext.createBuffer(
+            1,
+            audioContext.sampleRate *
+            duration,
+            audioContext.sampleRate
+        );
+
+    const data =
+        buffer.getChannelData(0);
+
+
+    for (
+        let i = 0;
+        i < data.length;
+        i++
+    ) {
+
+        const progress =
+            i / data.length;
+
+        const envelope =
+            Math.sin(
+                progress * Math.PI
+            );
+
+        data[i] =
+            (
+                Math.random() * 2 - 1
+            )
+            *
+            envelope
+            *
+            .28;
+    }
+
+
+    const source =
+        audioContext.createBufferSource();
+
+    const filter =
+        audioContext.createBiquadFilter();
+
+    const gain =
+        audioContext.createGain();
+
+
+    filter.type =
+        "bandpass";
+
+    filter.frequency.value =
+        2300;
+
+    filter.Q.value =
+        1.2;
+
+
+    gain.gain.value =
+        volume * .45;
+
+
+    source.buffer =
+        buffer;
+
+
+    source
+        .connect(filter)
+        .connect(gain)
+        .connect(
+            audioContext.destination
+        );
+
+
+    source.start();
+}
+
+
+/* =========================================================
+   KEEPER AI
+========================================================= */
+
+/*
+   The keeper is deliberately
+   reasonably difficult.
+
+   He has a 65% chance of diving
+   toward the chosen shot.
+
+   But the save STILL requires
+   physical glove contact.
+*/
+
+function chooseKeeperDirection(
+    shot
+) {
+
+    const directions = [
+        "left",
+        "center",
+        "right"
+    ];
+
+
+    /*
+       65% chance to read the shot.
+    */
+
+    if (
+        Math.random() < .65
+    ) {
+
+        return shot;
+    }
+
+
+    /*
+       Otherwise choose another
+       direction.
+    */
+
+    const otherDirections =
+        directions.filter(
+            d => d !== shot
+        );
+
+
+    return otherDirections[
+        Math.floor(
+            Math.random()
+            *
+            otherDirections.length
+        )
+    ];
+}
+
+
+/* =========================================================
+   MOVE KEEPER
+========================================================= */
+
+function moveKeeper(
+    direction
+) {
+
+    if (
+        direction === "left"
+    ) {
+
+        keeper.style.left =
+            "31%";
+
+        keeper.style.top =
+            "125px";
+
+        leftGlove.style.transform =
+            "rotate(-35deg)";
+
+        rightGlove.style.transform =
+            "rotate(-15deg)";
+    }
+
+
+    else if (
+        direction === "center"
+    ) {
+
+        keeper.style.left =
+            "50%";
+
+        keeper.style.top =
+            "125px";
+
+        leftGlove.style.transform =
+            "rotate(-15deg)";
+
+        rightGlove.style.transform =
+            "rotate(15deg)";
+    }
+
+
+    else {
+
+        keeper.style.left =
+            "69%";
+
+        keeper.style.top =
+            "125px";
+
+        leftGlove.style.transform =
+            "rotate(15deg)";
+
+        rightGlove.style.transform =
+            "rotate(35deg)";
+    }
+}
+
+
+/* =========================================================
+   RESET KEEPER
+========================================================= */
+
+function resetKeeper() {
+
+    keeper.style.left =
+        "50%";
+
+    keeper.style.top =
+        "135px";
+
+
+    leftGlove.style.transform =
+        "rotate(-15deg)";
+
+    rightGlove.style.transform =
+        "rotate(15deg)";
+}
+
+
+/* =========================================================
+   COLLISION
+========================================================= */
+
+/*
+   THIS IS THE MOST IMPORTANT
+   FUNCTION IN THE GAME.
+
+   It does NOT care whether
+   the keeper guessed correctly.
+
+   It only asks:
+
+   "Are the gloves actually
+    touching the ball?"
+*/
+
+function glovesTouchBall() {
+
+    const ballRect =
+        ball.getBoundingClientRect();
+
+    const leftRect =
+        leftGlove.getBoundingClientRect();
+
+    const rightRect =
+        rightGlove.getBoundingClientRect();
+
+
+    /*
+       Small tolerance.
+
+       The ball doesn't have to
+       overlap the entire glove.
+
+       A genuine touch is enough.
+    */
+
+    const tolerance = 5;
+
+
+    function touching(
+        a,
+        b
+    ) {
+
+        return (
+
+            a.left <
+            b.right - tolerance
+
+            &&
+
+            a.right >
+            b.left + tolerance
+
+            &&
+
+            a.top <
+            b.bottom - tolerance
+
+            &&
+
+            a.bottom >
+            b.top + tolerance
+
+        );
+    }
+
+
+    return (
+
+        touching(
+            ballRect,
+            leftRect
+        )
+
+        ||
+
+        touching(
+            ballRect,
+            rightRect
+        )
+
+    );
+}
+
+
+/* =========================================================
+   SHOOT
+========================================================= */
+
+function shoot(
+    direction
+) {
+
+    if (shooting) {
+        return;
+    }
+
+
+    shooting = true;
+
+
+    buttons.forEach(
+        button => {
+            button.disabled = true;
+        }
+    );
+
+
+    /*
+       Keeper decides where
+       to dive.
+    */
+
+    const keeperDirection =
+        chooseKeeperDirection(
+            direction
+        );
+
+
+    /*
+       Move keeper.
+    */
+
+    moveKeeper(
+        keeperDirection
+    );
+
+
+    /*
+       Fifth penalty = drama.
+    */
+
+   if (
+    round === 5
+) {
+
+    document.body.classList.add(
+        "shake"
+    );
+
+    cameraFlashes.classList.add(
+        "active"
+    );
+}
+
+
+    /*
+       BALL TARGETS
+
+       These targets are positioned
+       at goalkeeper glove height.
+
+       The ball therefore travels
+       THROUGH the goalkeeper's
+       hands instead of flying over
+       the goalkeeper.
+    */
+
+    if (
+        direction === "left"
+    ) {
+
+        ball.style.left =
+            "31%";
+
+        ball.style.top =
+            "154px";
+
+    }
+
+
+    else if (
+        direction === "center"
+    ) {
+
+        ball.style.left =
+            "50%";
+
+        ball.style.top =
+            "154px";
+
+    }
+
+
+    else {
+
+        ball.style.left =
+            "69%";
+
+        ball.style.top =
+            "154px";
+    }
+
+
+    ball.style.bottom =
+        "auto";
+
+
+    ball.style.transform =
+        "translateX(-50%) scale(.72) rotate(720deg)";
+
+
+    /*
+       Wait until the ball reaches
+       the keeper.
+    */
+
+    setTimeout(
+        () => {
+
+            document.body.classList.remove(
+                "shake"
+            );
+
+
+            /*
+               ACTUAL PHYSICAL
+               COLLISION TEST.
+            */
+
+            const saved =
+                glovesTouchBall();
+
+
+            if (saved) {
+
+                saves++;
+
+
+                document.getElementById(
+                    "saves"
+                ).textContent =
+                    saves;
+
+
+                message.textContent =
+                    "🧤 SAVED!";
+
+
+                message.className =
+                    "message bad";
+
+
+                /*
+                   Ball stays around
+                   the goalkeeper.
+                */
+
+            }
+
+            else {
+
+                goals++;
+
+
+                document.getElementById(
+                    "goals"
+                ).textContent =
+                    goals;
+
+
+                message.textContent =
+                    "⚽ GOOOOOOAL!";
+
+
+                message.className =
+                    "message good";
+
+
+                playNetSound();
+
+
+                /*
+                   Now make the ball
+                   continue into the net.
+                */
+
+                setTimeout(
+                    () => {
+
+                        ball.style.top =
+                            "65px";
+
+                        ball.style.transform =
+                            "translateX(-50%) scale(.45) rotate(1080deg)";
+
+                    },
+                    80
+                );
+            }
+
+
+            /*
+               Next penalty.
+            */
+
+            setTimeout(
+                nextRound,
+                1200
+            );
+
+
+        },
+        720
+    );
+}
+
+
+/* =========================================================
+   NEXT ROUND
+========================================================= */
+
+function nextRound() {
+
+    if (
+        round >= 5
+    ) {
+
+        finishGame();
+
+        return;
+    }
+
+
+    round++;
+
+
+    document.getElementById(
+        "round"
+    ).textContent =
+        round;
+
+
+    /*
+       Return ball to penalty
+       spot.
+    */
+
+    ball.style.left =
+        "50%";
+
+    ball.style.top =
+        "auto";
+
+    ball.style.bottom =
+        "108px";
+
+    ball.style.transform =
+        "translateX(-50%)";
+
+
+    resetKeeper();
+
+
+    message.textContent =
+        "Choose where to shoot!";
+
+    message.className =
+        "message";
+
+
+    shooting = false;
+
+
+    buttons.forEach(
+        button => {
+            button.disabled = false;
+        }
+    );
+}
+
+
+/* =========================================================
+   FINISH
+========================================================= */
+
+function finishGame() {
+
+    result.style.display =
+        "flex";
+
+
+    if (
+        goals > saves
+    ) {
+
+        result.classList.remove(
+            "loss"
+        );
+
+
+        resultTitle.textContent =
+            "🏆 YOU WIN!";
+
+
+        resultText.textContent =
+            `FINAL SCORE: ${goals} - ${saves}
+
+YOU BEAT THE KEEPER!
+
+🏆`;
+
+    }
+
+
+    else if (
+        goals < saves
+    ) {
+
+        result.classList.add(
+            "loss"
+        );
+
+
+        resultTitle.textContent =
+            "YOU LOOOOOOSE!";
+
+
+        resultText.textContent =
+            `FINAL SCORE: ${goals} - ${saves}
+
+THE KEEPER GOT YOU.
+
+Try another game lol 🗑️`;
+
+    }
+
+
+    else {
+
+        result.classList.remove(
+            "loss"
+        );
+
+
+        resultTitle.textContent =
+            "🤝 DRAW";
+
+
+        resultText.textContent =
+            `FINAL SCORE: ${goals} - ${saves}
+
+NEITHER OF YOU COULD WIN.`;
+    }
+}
+
+
+/* =========================================================
+   RESTART
+========================================================= */
+
+function restartGame() {
+
+    goals = 0;
+
+    saves = 0;
+
+    round = 1;
+
+    shooting = false;
+	
+	
+	cameraFlashes.classList.remove("active");
+	document.body.classList.remove("shake");
+
+
+    
+	document.getElementById(
+        "goals"
+    ).textContent =
+        "0";
+
+
+    document.getElementById(
+        "saves"
+    ).textContent =
+        "0";
+
+
+    document.getElementById(
+        "round"
+    ).textContent =
+        "1";
+
+
+    ball.style.left =
+        "50%";
+
+    ball.style.top =
+        "auto";
+
+    ball.style.bottom =
+        "108px";
+
+    ball.style.transform =
+        "translateX(-50%)";
+
+
+    resetKeeper();
+
+
+    message.textContent =
+        "Choose where to shoot!";
+
+    message.className =
+        "message";
+
+
+    result.style.display =
+        "none";
+
+    result.classList.remove(
+        "loss"
+    );
+
+
+    buttons.forEach(
+        button => {
+            button.disabled = false;
+        }
+    );
+}
+
+
+/* =========================================================
+   VOLUME
+========================================================= */
+
+
+
+</script>
+
+</body>
+</html>
